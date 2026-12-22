@@ -1,0 +1,76 @@
+services:
+    app:
+        build:
+            context: .
+            target: app
+        ports:
+            - '${APP_PORT:-8080}:8080'
+        environment:
+            APP_NAME: Finance Manager
+            APP_ENV: production
+            APP_DEBUG: 'false'
+            APP_KEY: ${APP_KEY:?Set APP_KEY in the .env file, see the README}
+            APP_URL: http://localhost:${APP_PORT:-8080}
+            LOG_CHANNEL: stderr
+            DB_CONNECTION: pgsql
+            DB_HOST: db
+            DB_DATABASE: ${DB_DATABASE:-finance}
+            DB_USERNAME: ${DB_USERNAME:-finance}
+            DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the .env file, see the README}
+            SESSION_DRIVER: database
+            SESSION_ENCRYPT: 'true'
+            SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-false}
+            CACHE_STORE: database
+            QUEUE_CONNECTION: sync
+            # Also works on Docker hosts without IPv6 support.
+            NGINX_LISTEN_IP_PROTOCOL: ipv4
+            PHP_OPCACHE_ENABLE: '1'
+            # Runs the migrations and caches the configuration when the container starts.
+            AUTORUN_ENABLED: 'true'
+            SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+        depends_on:
+            db:
+                condition: service_healthy
+        healthcheck:
+            test: ['CMD', 'curl', '-fsS', 'http://localhost:8080/up']
+            interval: 10s
+            timeout: 5s
+            retries: 5
+            start_period: 30s
+        restart: unless-stopped
+
+    db:
+        image: postgres:18-alpine
+        # Published only on this computer, for running the application and the tests without Docker.
+        ports:
+            - '127.0.0.1:${DB_PORT:-5432}:5432'
+        environment:
+            POSTGRES_DB: ${DB_DATABASE:-finance}
+            POSTGRES_USER: ${DB_USERNAME:-finance}
+            POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the .env file, see the README}
+        volumes:
+            - database:/var/lib/postgresql
+            - ./docker/create-testing-database.sql:/docker-entrypoint-initdb.d/create-testing-database.sql:ro
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+            interval: 5s
+            timeout: 5s
+            retries: 10
+        restart: unless-stopped
+
+    tests:
+        profiles: [tests]
+        build:
+            context: .
+            target: test
+        environment:
+            APP_KEY: ${APP_KEY:?Set APP_KEY in the .env file, see the README}
+            DB_HOST: db
+            DB_USERNAME: ${DB_USERNAME:-finance}
+            DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the .env file, see the README}
+        depends_on:
+            db:
+                condition: service_healthy
+
+volumes:
+    database:

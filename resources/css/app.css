@@ -1,0 +1,103 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/instrument-sans';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Colors are named by role. Components use only these, so both themes are defined in one place. */
+:root {
+    color-scheme: light;
+    --canvas: #f5f7f4;
+    --surface: #ffffff;
+    --sunken: #edf0eb;
+    --ink: #16201b;
+    --muted: #5a665f;
+    --line: #dfe4dd;
+    --brand: #17614a;
+    --brand-hover: #104c39;
+    --on-brand: #ffffff;
+    --positive: #0b6b3a;
+    --warning: #855300;
+    --warning-soft: #fdf2d8;
+    --warning-fill: #e39a0a;
+    --danger: #b42318;
+    --danger-soft: #fdebe9;
+    --danger-fill: #dc3c3d;
+    --income: #00b894;
+    --expense: #f47230;
+    --other: #9aa59e;
+}
+
+.dark {
+    color-scheme: dark;
+    --canvas: #0e1311;
+    --surface: #161c19;
+    --sunken: #1f2723;
+    --ink: #e8ede9;
+    --muted: #9ba7a0;
+    --line: #2a342f;
+    --brand: #4cc39a;
+    --brand-hover: #6fd3b0;
+    --on-brand: #07140f;
+    --positive: #56cf9b;
+    --warning: #f3c14f;
+    --warning-soft: #33290f;
+    --warning-fill: #e0a21b;
+    --danger: #ff8f85;
+    --danger-soft: #3a1b19;
+    --danger-fill: #dc3c3d;
+    --income: #00a888;
+    --expense: #e76624;
+    --other: #6d7871;
+}
+
+@theme inline {
+    --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --color-canvas: var(--canvas);
+    --color-surface: var(--surface);
+    --color-sunken: var(--sunken);
+    --color-ink: var(--ink);
+    --color-muted: var(--muted);
+    --color-line: var(--line);
+    --color-brand: var(--brand);
+    --color-brand-hover: var(--brand-hover);
+    --color-on-brand: var(--on-brand);
+    --color-positive: var(--positive);
+    --color-warning: var(--warning);
+    --color-warning-soft: var(--warning-soft);
+    --color-warning-fill: var(--warning-fill);
+    --color-danger: var(--danger);
+    --color-danger-soft: var(--danger-soft);
+    --color-danger-fill: var(--danger-fill);
+    --color-income: var(--income);
+    --color-expense: var(--expense);
+    --color-other: var(--other);
+    --color-forest: #10352b;
+}
+
+@layer base {
+    body {
+        @apply bg-canvas font-sans text-ink antialiased;
+    }
+
+    button:not(:disabled),
+    [role='button'] {
+        cursor: pointer;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-brand;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}
+
+@utility field {
+    @apply w-full min-w-0 rounded-lg border border-line bg-surface px-3 py-2 text-base text-ink placeholder:text-muted/70 aria-invalid:border-danger sm:text-sm;
+}
